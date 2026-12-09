@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prediksi Risiko Stroke — Aplikasi Akademik Flask</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            --danger-text: #991b1b;
+            --warn-bg: #fffbeb;
+            --warn-border: #fcd34d;
+            --warn-text: #92400e;
+            --ok-bg: #ecfdf5;
+            --ok-border: #6ee7b7;
+            --ok-text: #065f46;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 920px;
+            margin: 24px auto;
+            padding: 0 16px 40px;
+        }
+        .header {
+            margin-bottom: 18px;
+        }
+        .header h1 {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+            color: #0f172a;
+        }
+        .header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .banner-disclaimer {
+            background: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 0.92rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            margin-bottom: 18px;
+        }
+        .alert-error {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger-text);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .alert-error ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }
+        .result-card {
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+            border: 2px solid;
+        }
+        .result-high {
+            background: var(--danger-bg);
+            border-color: #ef4444;
+            color: #7f1d1d;
+        }
+        .result-low {
+            background: var(--ok-bg);
+            border-color: #10b981;
+            color: #064e3b;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .metric-box {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .metric-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+        .metric-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .metric-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+        .field-full {
+            grid-column: 1 / -1;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus {
+            outline: 2px solid #93c5fd;
+            border-color: var(--primary);
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #dbeafe;
+            color: #1e40af;
+            margin-top: 8px;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Sistem Prediksi Risiko Stroke</h1>
+        <p>Implementasi Deployment Model Machine Learning (Google Colab + Flask Lokal)</p>
+    </div>
+
+    <div class="banner-disclaimer">
+        <strong>Pernyataan Akademik:</strong> Aplikasi ini dibuat semata-mata sebagai <strong>latihan akademik</strong>
+        dan <strong>bukan alat diagnosis medis</strong>. Keputusan klinis tetap harus dikonsultasikan dengan tenaga kesehatan profesional.
+    </div>
+
+    {% if not artifacts_ready %}
+        <div class="alert-error">
+            <strong>Artefak Model Belum Siap:</strong>
+            <p style="margin: 6px 0 0;">{{ setup_error }}</p>
+        </div>
+    {% endif %}
+
+    {% if errors %}
+        <div class="alert-error" role="alert">
+            <strong>Masukan Ditolak oleh Validasi Server:</strong>
+            <ul>
+                {% for err in errors %}
+                    <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if result %}
+        <div class="result-card {{ 'result-high' if result.prediction == 1 else 'result-low' }}">
+            <h2 style="margin: 0 0 4px;">Keputusan: {{ result.decision }}</h2>
+            <p style="margin: 0; font-size: 0.92rem;">
+                Berdasarkan perbandingan peluang prediksi terhadap ambang batas (threshold) <strong>&tau; = {{ "%.4f"|format(result.threshold) }}</strong>
+                ({{ "%.2f"|format(result.threshold_pct) }}%).
+            </p>
+            <div class="result-grid">
+                <div class="metric-box">
+                    <div class="metric-label">Model Digunakan</div>
+                    <div class="metric-value">{{ result.model_name }}</div>
+                    <div class="metric-sub">{{ result.model_family }}</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Peluang Stroke</div>
+                    <div class="metric-value">{{ "%.2f"|format(result.probability_pct) }}%</div>
+                    <div class="metric-sub">prob = {{ "%.6f"|format(result.probability) }}</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Threshold (&tau;)</div>
+                    <div class="metric-value">{{ "%.4f"|format(result.threshold) }}</div>
+                    <div class="metric-sub">{{ "%.2f"|format(result.threshold_pct) }}%</div>
+                </div>
+            </div>
+            {% if result.bmi_imputed %}
+                <span class="badge">Catatan: BMI dikosongkan dan diimputasi otomatis oleh Pipeline (sesuai data latih)</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="card">
+        <h2 style="margin: 0 0 14px; font-size: 1.15rem;">Formulir 10 Fitur Pasien</h2>
+        <!-- novalidate digunakan agar pengujian input tidak valid menguji validasi server-side Flask -->
+        <form method="POST" action="/" novalidate>
+            <div class="form-grid">
+                <div class="field field-full">
+                    <label for="model_key">Pilih Model Prediksi (Model A atau Model B)</label>
+                    <select id="model_key" name="model_key">
+                        {% if metadata.models %}
+                            {% for m_key, m_info in metadata.models.items() %}
+                                <option value="{{ m_key }}" {{ 'selected' if form_values.model_key == m_key else '' }}>
+                                    {{ 'Model A' if m_key == 'model_a' else 'Model B' }}: {{ m_info.name }}
+                                    ({{ m_info.family }} | &tau; = {{ "%.2f"|format(m_info.threshold) }}){{ ' [Direkomendasikan]' if m_info.is_recommended else '' }}
+                                </option>
+                            {% endfor %}
+                        {% else %}
+                            <option value="model_a" {{ 'selected' if form_values.model_key == 'model_a' else '' }}>Model A: LogisticRegression</option>
+                            <option value="model_b" {{ 'selected' if form_values.model_key == 'model_b' else '' }}>Model B: HistGradientBoostingClassifier</option>
+                        {% endif %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="gender">1. Jenis Kelamin (gender)</label>
+                    <select id="gender" name="gender">
+                        {% for opt in metadata.allowed_categories.gender %}
+                            <option value="{{ opt }}" {{ 'selected' if form_values.gender == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="age">2. Usia dalam Tahun (age)</label>
+                    <input type="text" id="age" name="age" value="{{ form_values.age }}" placeholder="Contoh: 67" />
+                    <span class="hint">Rentang valid: 0 – 120 tahun</span>
+                </div>
+
+                <div class="field">
+                    <label for="hypertension">3. Hipertensi (hypertension)</label>
+                    <select id="hypertension" name="hypertension">
+                        <option value="0" {{ 'selected' if form_values.hypertension == '0' else '' }}>0 (Tidak Hipertensi)</option>
+                        <option value="1" {{ 'selected' if form_values.hypertension == '1' else '' }}>1 (Hipertensi)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="heart_disease">4. Penyakit Jantung (heart_disease)</label>
+                    <select id="heart_disease" name="heart_disease">
+                        <option value="0" {{ 'selected' if form_values.heart_disease == '0' else '' }}>0 (Tidak Ada)</option>
+                        <option value="1" {{ 'selected' if form_values.heart_disease == '1' else '' }}>1 (Ada Penyakit Jantung)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="ever_married">5. Pernah Menikah (ever_married)</label>
+                    <select id="ever_married" name="ever_married">
+                        {% for opt in metadata.allowed_categories.ever_married %}
+                            <option value="{{ opt }}" {{ 'selected' if form_values.ever_married == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="work_type">6. Tipe Pekerjaan (work_type)</label>
+                    <select id="work_type" name="work_type">
+                        {% for opt in metadata.allowed_categories.work_type %}
+                            <option value="{{ opt }}" {{ 'selected' if form_values.work_type == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="Residence_type">7. Tipe Tempat Tinggal (Residence_type)</label>
+                    <select id="Residence_type" name="Residence_type">
+                        {% for opt in metadata.allowed_categories.Residence_type %}
+                            <option value="{{ opt }}" {{ 'selected' if form_values.Residence_type == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="avg_glucose_level">8. Rata-rata Glukosa (avg_glucose_level)</label>
+                    <input type="text" id="avg_glucose_level" name="avg_glucose_level" value="{{ form_values.avg_glucose_level }}" placeholder="Contoh: 228.69" />
+                    <span class="hint">Satuan mg/dL, rentang valid: 30 – 500</span>
+                </div>
+
+                <div class="field">
+                    <label for="bmi">9. Indeks Massa Tubuh (bmi) — Opsional</label>
+                    <input type="text" id="bmi" name="bmi" value="{{ form_values.bmi }}" placeholder="Contoh: 28.5 (boleh kosong)" />
+                    <span class="hint">Rentang valid: 5 – 120, atau kosongkan untuk imputasi otomatis</span>
+                </div>
+
+                <div class="field">
+                    <label for="smoking_status">10. Status Merokok (smoking_status)</label>
+                    <select id="smoking_status" name="smoking_status">
+                        {% for opt in metadata.allowed_categories.smoking_status %}
+                            <option value="{{ opt }}" {{ 'selected' if form_values.smoking_status == opt else '' }}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">Prediksi Risiko Stroke</button>
+                <a href="/" class="btn-secondary">Reset Form</a>
+            </div>
+        </form>
+    </div>
+
+    <footer>
+        Aplikasi ini adalah latihan akademik (NRP akhir 021), bukan alat diagnosis medis.
+    </footer>
+</div>
+</body>
+</html>
