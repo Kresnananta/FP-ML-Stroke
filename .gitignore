@@ -1,0 +1,25 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter / Colab temporary files
+.ipynb_checkpoints/
+
+# Downloaded / generated archives & raw dataset
+colab_artifacts.zip
+proyek_stroke.zip
+*.csv
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
