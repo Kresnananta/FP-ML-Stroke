@@ -1,0 +1,236 @@
+{
+  "project": "Stroke Risk Prediction",
+  "random_state": 21,
+  "feature_columns": [
+    "gender",
+    "age",
+    "hypertension",
+    "heart_disease",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "avg_glucose_level",
+    "bmi",
+    "smoking_status"
+  ],
+  "allowed_categories": {
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "ever_married": [
+      "Yes",
+      "No"
+    ],
+    "work_type": [
+      "Private",
+      "Self-employed",
+      "Govt_job",
+      "children",
+      "Never_worked"
+    ],
+    "Residence_type": [
+      "Urban",
+      "Rural"
+    ],
+    "smoking_status": [
+      "never smoked",
+      "formerly smoked",
+      "smokes",
+      "Unknown"
+    ]
+  },
+  "numeric_ranges": {
+    "age": {
+      "min": 0.0,
+      "max": 120.0,
+      "optional": false
+    },
+    "avg_glucose_level": {
+      "min": 30.0,
+      "max": 500.0,
+      "optional": false
+    },
+    "bmi": {
+      "min": 5.0,
+      "max": 120.0,
+      "optional": true
+    }
+  },
+  "recommended_model_key": "model_a",
+  "models": {
+    "model_a": {
+      "name": "LogisticRegression",
+      "family": "Linear / Parametrik",
+      "filename": "model_a_logreg.joblib",
+      "threshold": 0.08,
+      "best_params": {
+        "clf__C": 0.01,
+        "clf__class_weight": null
+      },
+      "cv_pr_auc": 0.229,
+      "test_metrics": {
+        "Model": "Model A: LogisticRegression",
+        "Threshold (τ)": 0.08,
+        "TN": 821,
+        "FP": 151,
+        "FN": 15,
+        "TP": 35,
+        "Precision (Stroke)": 0.1882,
+        "Recall (Stroke)": 0.7,
+        "F1 (Stroke)": 0.2966,
+        "F2 (Stroke)": 0.4534,
+        "Balanced Accuracy": 0.7723,
+        "PR-AUC": 0.1948,
+        "Accuracy (info saja)": 0.8376
+      },
+      "is_recommended": true
+    },
+    "model_b": {
+      "name": "HistGradientBoostingClassifier",
+      "family": "Tree Ensemble (Gradient Boosting)",
+      "filename": "model_b_hgb.joblib",
+      "threshold": 0.47,
+      "best_params": {
+        "clf__class_weight": "balanced",
+        "clf__l2_regularization": 1.0,
+        "clf__learning_rate": 0.03,
+        "clf__max_leaf_nodes": 15,
+        "clf__min_samples_leaf": 20
+      },
+      "cv_pr_auc": 0.2357,
+      "test_metrics": {
+        "Model": "Model B: HistGradientBoosting",
+        "Threshold (τ)": 0.47,
+        "TN": 780,
+        "FP": 192,
+        "FN": 16,
+        "TP": 34,
+        "Precision (Stroke)": 0.1504,
+        "Recall (Stroke)": 0.68,
+        "F1 (Stroke)": 0.2464,
+        "F2 (Stroke)": 0.3991,
+        "Balanced Accuracy": 0.7412,
+        "PR-AUC": 0.1903,
+        "Accuracy (info saja)": 0.7965
+      },
+      "is_recommended": false
+    }
+  },
+  "versions": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0",
+    "scipy": "1.16.3",
+    "flask": "flask==3.1.3"
+  },
+  "consistency_samples": [
+    {
+      "sample_id": "uji_1",
+      "test_index": 879,
+      "features": {
+        "gender": "Female",
+        "age": 71.0,
+        "hypertension": 0,
+        "heart_disease": 0,
+        "ever_married": "Yes",
+        "work_type": "Self-employed",
+        "Residence_type": "Urban",
+        "avg_glucose_level": 91.35,
+        "bmi": null,
+        "smoking_status": "formerly smoked"
+      },
+      "actual_stroke": 0,
+      "prob_model_a": 0.24552803082068003,
+      "pred_model_a": 1,
+      "prob_model_b": 0.9191357764855796,
+      "pred_model_b": 1
+    },
+    {
+      "sample_id": "uji_2",
+      "test_index": 177,
+      "features": {
+        "gender": "Male",
+        "age": 78.0,
+        "hypertension": 1,
+        "heart_disease": 0,
+        "ever_married": "Yes",
+        "work_type": "Self-employed",
+        "Residence_type": "Rural",
+        "avg_glucose_level": 56.11,
+        "bmi": 25.5,
+        "smoking_status": "formerly smoked"
+      },
+      "actual_stroke": 1,
+      "prob_model_a": 0.08939365085690001,
+      "pred_model_a": 1,
+      "prob_model_b": 0.11600697405126109,
+      "pred_model_b": 0
+    },
+    {
+      "sample_id": "uji_3",
+      "test_index": 236,
+      "features": {
+        "gender": "Male",
+        "age": 57.0,
+        "hypertension": 0,
+        "heart_disease": 0,
+        "ever_married": "Yes",
+        "work_type": "Private",
+        "Residence_type": "Urban",
+        "avg_glucose_level": 86.3,
+        "bmi": 31.7,
+        "smoking_status": "Unknown"
+      },
+      "actual_stroke": 1,
+      "prob_model_a": 0.0483957395629807,
+      "pred_model_a": 0,
+      "prob_model_b": 0.6511542371632809,
+      "pred_model_b": 1
+    },
+    {
+      "sample_id": "uji_4",
+      "test_index": 1729,
+      "features": {
+        "gender": "Female",
+        "age": 69.0,
+        "hypertension": 0,
+        "heart_disease": 0,
+        "ever_married": "Yes",
+        "work_type": "Self-employed",
+        "Residence_type": "Rural",
+        "avg_glucose_level": 63.19,
+        "bmi": 32.2,
+        "smoking_status": "never smoked"
+      },
+      "actual_stroke": 0,
+      "prob_model_a": 0.06050858156504137,
+      "pred_model_a": 0,
+      "prob_model_b": 0.2721500276298484,
+      "pred_model_b": 0
+    },
+    {
+      "sample_id": "uji_5",
+      "test_index": 332,
+      "features": {
+        "gender": "Male",
+        "age": 33.0,
+        "hypertension": 0,
+        "heart_disease": 0,
+        "ever_married": "Yes",
+        "work_type": "Self-employed",
+        "Residence_type": "Urban",
+        "avg_glucose_level": 229.92,
+        "bmi": 25.9,
+        "smoking_status": "smokes"
+      },
+      "actual_stroke": 0,
+      "prob_model_a": 0.03800708924425607,
+      "pred_model_a": 0,
+      "prob_model_b": 0.012063501403772419,
+      "pred_model_b": 0
+    }
+  ]
+}
