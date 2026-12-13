@@ -159,21 +159,29 @@ def _parse_numeric_field(
     return num, False, None
 
 
-def validate_and_parse_input(
+def validate_input_with_fields(
     raw_data: dict[str, Any],
     metadata: dict[str, Any],
     available_models: dict[str, Any],
-) -> tuple[str, dict[str, Any], list[str], bool]:
-    """Validate model choice and all 10 patient features on the server."""
+) -> tuple[str, dict[str, Any], list[str], dict[str, str], bool]:
+    """Validate model choice and all 10 patient features, returning per-field errors."""
     errors: list[str] = []
+    field_errors: dict[str, str] = {}
     parsed: dict[str, Any] = {}
     bmi_imputed = False
+
+    def record_error(field: str, msg: str) -> None:
+        errors.append(msg)
+        field_errors.setdefault(field, msg)
 
     default_model = metadata.get("recommended_model_key", "model_a")
     model_key = str(raw_data.get("model_key", default_model)).strip()
     if model_key not in available_models:
         valid_keys = ", ".join(sorted(available_models.keys())) or "tidak tersedia"
-        errors.append(f"Pilihan model '{model_key}' tidak valid (tersedia: {valid_keys}).")
+        record_error(
+            "model_key",
+            f"Pilihan model '{model_key}' tidak valid (tersedia: {valid_keys}).",
+        )
 
     allowed_categories = metadata.get("allowed_categories", DEFAULT_ALLOWED_CATEGORIES)
     numeric_ranges = metadata.get("numeric_ranges", DEFAULT_NUMERIC_RANGES)
@@ -182,8 +190,9 @@ def validate_and_parse_input(
         raw_val = raw_data.get(cat_col)
         val = "" if raw_val is None else str(raw_val).strip()
         if val not in valid_values:
-            errors.append(
-                f"Nilai '{cat_col}' tidak valid. Pilihan sah: {', '.join(valid_values)}."
+            record_error(
+                cat_col,
+                f"Nilai '{cat_col}' tidak valid. Pilihan sah: {', '.join(valid_values)}.",
             )
         else:
             parsed[cat_col] = val
@@ -192,7 +201,7 @@ def validate_and_parse_input(
         raw_val = raw_data.get(bin_col)
         val_str = "" if raw_val is None else str(raw_val).strip()
         if val_str not in {"0", "1"}:
-            errors.append(f"{label} ({bin_col}) harus bernilai 0 (Tidak) atau 1 (Ya).")
+            record_error(bin_col, f"{label} ({bin_col}) harus bernilai 0 (Tidak) atau 1 (Ya).")
         else:
             parsed[bin_col] = int(val_str)
 
@@ -202,12 +211,24 @@ def validate_and_parse_input(
             raw_data.get(num_col), num_col, rules
         )
         if err_msg is not None:
-            errors.append(err_msg)
+            record_error(num_col, err_msg)
         else:
             parsed[num_col] = np.nan if was_imputed else num_val
             if num_col == "bmi" and was_imputed:
                 bmi_imputed = True
 
+    return model_key, parsed, errors, field_errors, bmi_imputed
+
+
+def validate_and_parse_input(
+    raw_data: dict[str, Any],
+    metadata: dict[str, Any],
+    available_models: dict[str, Any],
+) -> tuple[str, dict[str, Any], list[str], bool]:
+    """Validate model choice and all 10 patient features on the server."""
+    model_key, parsed, errors, _field_errors, bmi_imputed = validate_input_with_fields(
+        raw_data, metadata, available_models
+    )
     return model_key, parsed, errors, bmi_imputed
 
 
@@ -261,6 +282,7 @@ def index():
     metadata = ARTIFACTS["metadata"]
     form_values = _default_form_values()
     errors: list[str] = []
+    field_errors: dict[str, str] = {}
     result: dict[str, Any] | None = None
     status_code = 200
 
@@ -273,13 +295,20 @@ def index():
             errors.append(ARTIFACTS["error"] or "Model belum siap digunakan.")
             status_code = 503
         else:
-            model_key, parsed, validation_errors, bmi_imputed = validate_and_parse_input(
+            (
+                model_key,
+                parsed,
+                validation_errors,
+                parsed_field_errors,
+                bmi_imputed,
+            ) = validate_input_with_fields(
                 request.form.to_dict(),
                 metadata,
                 ARTIFACTS["pipelines"],
             )
             if validation_errors:
                 errors.extend(validation_errors)
+                field_errors.update(parsed_field_errors)
                 status_code = 400
             else:
                 result = predict_with_model(model_key, parsed, bmi_imputed)
@@ -292,6 +321,7 @@ def index():
             metadata=metadata,
             form_values=form_values,
             errors=errors,
+            field_errors=field_errors,
             result=result,
         ),
         status_code,

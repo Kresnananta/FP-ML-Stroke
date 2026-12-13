@@ -1,70 +1,70 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prediksi Risiko Stroke — Aplikasi Akademik Flask</title>
+    <title>Skrining Awal Risiko Stroke — Latihan Akademik</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
+        rel="stylesheet" />
     <style>
         :root {
-            /* Harmonious Soft Blue & Soft Pink Palette */
-            --canvas-blue: #e2eefc;
-            --canvas-mid: #f0ecfb;
-            --canvas-pink: #fde5f0;
-            --surface: rgba(255, 255, 255, 0.88);
-            --surface-solid: #ffffff;
+            /* Warm Paper Neutral Ramp */
+            --bg-page: #f6f5f2;
+            --bg-card: #ffffff;
+            --bg-raised: #efede8;
+            --bg-raised-hover: #e5e2db;
+            --bg-selected: #faf9f7;
 
-            /* High-Legibility Ink Hierarchy (WCAG AA+ on soft pink & soft blue) */
-            --ink-primary: #1a2a44;
-            --ink-secondary: #3a4d6b;
-            --ink-muted: #4b5e7c;
+            /* Warm Charcoal Ink Roles */
+            --ink-primary: #1c1917;
+            --ink-secondary: #57534e;
+            --ink-muted: #78716c;
 
-            /* Soft Blue Scale */
-            --blue-50: #edf5ff;
-            --blue-100: #d6e7fc;
-            --blue-200: #b2cff5;
-            --blue-300: #8ab6ec;
-            --blue-500: #4c81cc;
-            --blue-600: #3d70ba;
-            --blue-700: #2f5ca0;
+            /* Hairlines & Neutral Shadows */
+            --hairline: rgba(28, 25, 23, 0.09);
+            --hairline-strong: rgba(28, 25, 23, 0.18);
+            --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+            --shadow-pop: 0 8px 24px rgba(28, 25, 23, 0.09);
 
-            /* Soft Pink / Rose Scale */
-            --pink-50: #fff4f9;
-            --pink-100: #fadbe9;
-            --pink-200: #f0bad3;
-            --pink-300: #e298ba;
-            --pink-600: #96305d;
-            --pink-700: #7c214a;
+            /* Restrained Charcoal Chrome Controls */
+            --chrome-fill: #1c1917;
+            --chrome-hover: #292524;
+            --chrome-active: #0c0a09;
+            --focus-ring: rgba(28, 25, 23, 0.16);
+            --radio-border: #a8a29e;
 
-            /* Interactive Rings & Borders */
-            --border-input: #b2cde9;
-            --border-input-hover: #83aee3;
-            --focus-ring: rgba(76, 129, 204, 0.24);
-            --focus-ring-pink: rgba(214, 114, 159, 0.28);
+            /* Muted Semantic States (Result Card & Errors Only) */
+            --high-bg: #fbf4f4;
+            --high-border: rgba(159, 45, 45, 0.22);
+            --high-ink: #9f2d2d;
+            --high-track: rgba(159, 45, 45, 0.12);
 
-            /* Semantic States (Harmonized with Soft Pink & Soft Blue) */
-            --high-bg: #fdeaf2;
-            --high-border: #e396b7;
-            --high-ink: #791f45;
+            --low-bg: #f3f7f5;
+            --low-border: rgba(39, 88, 76, 0.22);
+            --low-ink: #27584c;
 
-            --low-bg: #e7f3fd;
-            --low-border: #8ebde8;
-            --low-ink: #18476e;
+            --error-bg: #fbf4f4;
+            --error-border: rgba(159, 45, 45, 0.22);
+            --error-ink: #9f2d2d;
+            --error-ring: rgba(159, 45, 45, 0.16);
 
-            --error-bg: #fee9f0;
-            --error-border: #e596b1;
-            --error-ink: #871f40;
-
-            --radius-md: 11px;
-            --radius-lg: 14px;
-            --shadow-input: 0 2px 6px rgba(42, 68, 112, 0.05);
-            --shadow-btn: 0 4px 14px rgba(61, 112, 186, 0.25);
-            --shadow-panel: 0 8px 24px rgba(42, 68, 112, 0.07);
+            /* Geometry & Motion */
+            --radius-panel: 16px;
+            --radius-track: 10px;
+            --radius-control: 8px;
+            --radius-inner: 6px;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --t-fast: 150ms;
+            --t-pop: 200ms;
         }
 
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
         }
 
@@ -72,371 +72,661 @@
             scroll-behavior: smooth;
         }
 
-        ::selection {
-            background: var(--pink-100);
-            color: var(--ink-primary);
-        }
-
         body {
             margin: 0;
             min-height: 100vh;
-            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background-color: var(--canvas-blue);
-            background-image:
-                radial-gradient(ellipse 68% 46% at 0% 0%, rgba(154, 198, 248, 0.52) 0%, transparent 68%),
-                radial-gradient(ellipse 68% 46% at 100% 8%, rgba(248, 184, 214, 0.54) 0%, transparent 68%),
-                radial-gradient(ellipse 65% 45% at 8% 92%, rgba(248, 190, 218, 0.44) 0%, transparent 68%),
-                radial-gradient(ellipse 65% 45% at 95% 96%, rgba(164, 204, 250, 0.48) 0%, transparent 68%),
-                linear-gradient(135deg, var(--canvas-blue) 0%, var(--canvas-mid) 48%, var(--canvas-pink) 100%);
+            font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+            background-color: var(--bg-page);
             color: var(--ink-primary);
-            line-height: 1.6;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
 
-        .top-accent {
-            height: 5px;
-            width: 100%;
-            background: linear-gradient(90deg, #74aae8 0%, #bfa6e3 50%, #ec9cc2 100%);
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-variant-numeric: tabular-nums;
         }
 
-        .container {
-            width: 100%;
-            max-width: 920px;
+        .num {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .topbar-inner {
+            max-width: 1120px;
             margin: 0 auto;
-            padding: 34px clamp(20px, 5vw, 56px) 64px;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
-        .header {
-            margin-bottom: 18px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .header h1 {
-            margin: 0 0 6px;
-            font-size: 1.9rem;
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            line-height: 1.24;
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-control);
+            background-color: var(--bg-raised);
+            color: var(--ink-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.25;
             color: var(--ink-primary);
         }
 
-        .header .subtitle {
-            margin: 0;
-            color: var(--blue-700);
-            font-size: 0.96rem;
-            font-weight: 600;
-        }
-
-        .note-text {
-            margin: 14px 0 0;
-            padding: 0 0 22px;
-            color: var(--ink-secondary);
-            font-size: 0.91rem;
-            line-height: 1.68;
-            position: relative;
-        }
-
-        .note-text::after {
-            content: "";
-            display: block;
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1.5px;
-            background: linear-gradient(90deg, rgba(116, 170, 232, 0.55) 0%, rgba(236, 156, 194, 0.55) 100%);
-        }
-
-        .note-text strong {
-            color: var(--pink-600);
-            font-weight: 700;
-        }
-
-        /* Status & Result Blocks */
-        .alert-error {
-            background: var(--error-bg);
-            border: 1.5px solid var(--error-border);
-            color: var(--error-ink);
-            border-radius: var(--radius-lg);
-            padding: 16px 20px;
-            margin: 24px 0 6px;
-            font-size: 0.92rem;
-            box-shadow: var(--shadow-panel);
-        }
-
-        .alert-error strong {
-            display: block;
-            font-weight: 700;
-        }
-
-        .alert-error ul {
-            margin: 8px 0 0 18px;
-            padding: 0;
-        }
-
-        .alert-error li + li {
-            margin-top: 4px;
-        }
-
-        .result-card {
-            border-radius: var(--radius-lg);
-            padding: 20px 22px;
-            margin: 24px 0 8px;
-            border: 1.5px solid;
-            box-shadow: var(--shadow-panel);
-        }
-
-        .result-high {
-            background: var(--high-bg);
-            border-color: var(--high-border);
-            color: var(--high-ink);
-        }
-
-        .result-low {
-            background: var(--low-bg);
-            border-color: var(--low-border);
-            color: var(--low-ink);
-        }
-
-        .result-card h2 {
-            margin: 0 0 4px;
-            font-size: 1.22rem;
-            font-weight: 700;
-            letter-spacing: -0.015em;
-        }
-
-        .result-summary {
-            margin: 0;
-            font-size: 0.92rem;
-            line-height: 1.55;
-        }
-
-        .result-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 16px;
-        }
-
-        .metric-box {
-            background: rgba(255, 255, 255, 0.88);
-            border-radius: var(--radius-md);
-            padding: 12px 15px;
-            border: 1px solid rgba(76, 129, 204, 0.16);
-            min-width: 0;
-        }
-
-        .metric-box-full {
-            grid-column: 1 / -1;
-        }
-
-        .metric-label {
-            font-size: 0.74rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .topbar-meta {
+            font-size: 13px;
             color: var(--ink-muted);
         }
 
-        .metric-value {
-            font-size: 1.14rem;
-            font-weight: 700;
+        /* Main Workspace Grid */
+        .workspace {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 24px 24px 48px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-panel);
+            box-shadow: var(--shadow-xs);
+            padding: 24px;
+        }
+
+        .page-head {
+            margin-bottom: 24px;
+        }
+
+        .page-head h1 {
+            margin: 0 0 8px;
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1.18;
+            letter-spacing: -0.01em;
             color: var(--ink-primary);
-            margin-top: 3px;
-            font-variant-numeric: tabular-nums;
-            overflow-wrap: anywhere;
         }
 
-        .metric-sub {
-            font-size: 0.82rem;
+        .page-head p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
             color: var(--ink-secondary);
+            max-width: 60ch;
+        }
+
+        /* Alerts */
+        .alert-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            border-radius: var(--radius-control);
+            background-color: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-ink);
+            margin-bottom: 24px;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
             margin-top: 2px;
-            font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-variant-numeric: tabular-nums;
         }
 
-        .badge-imputed {
-            display: inline-block;
-            margin-top: 14px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 0.82rem;
+        .alert-title {
+            font-size: 14px;
             font-weight: 600;
-            background: var(--pink-100);
-            color: var(--pink-700);
-            border: 1px solid var(--pink-200);
+            margin: 0 0 4px;
         }
 
-        /* Open, Full-Width Single-Column Form (No Box) */
-        .form-section {
-            margin-top: 28px;
+        .alert-list {
+            margin: 4px 0 0;
+            padding-left: 16px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alert-list li+li {
+            margin-top: 4px;
+        }
+
+        /* Form Sections */
+        .form-section+.form-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--hairline);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .section-title {
-            margin: 0 0 22px;
-            font-size: 1.35rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.35;
             color: var(--ink-primary);
         }
 
-        .form-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .section-desc {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--ink-muted);
         }
 
-        .model-group {
-            padding-bottom: 22px;
-            margin-bottom: 2px;
-            position: relative;
-        }
-
-        .model-group::after {
-            content: "";
-            display: block;
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(116, 170, 232, 0.45) 0%, rgba(236, 156, 194, 0.45) 100%);
-        }
-
-        .model-group select {
-            background-color: var(--blue-50);
-            border-color: var(--blue-200);
-        }
-
-        .model-group select:hover {
-            background-color: #e4f0ff;
-            border-color: var(--blue-300);
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
         }
 
         .field {
             display: flex;
             flex-direction: column;
-            width: 100%;
+            min-width: 0;
         }
 
-        .label-row {
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .field-label-row {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
-            flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 7px;
+            margin-bottom: 8px;
         }
 
-        label {
-            font-weight: 600;
-            font-size: 0.94rem;
-            color: var(--ink-primary);
-            margin-bottom: 7px;
-            line-height: 1.4;
-        }
-
-        .label-row label {
-            margin-bottom: 0;
-        }
-
-        .field-num {
-            color: var(--blue-600);
-            font-weight: 700;
-            margin-right: 2px;
-        }
-
-        .optional-field .field-num {
-            color: var(--pink-600);
-        }
-
-        .field-key {
+        .field-label {
+            font-size: 14px;
             font-weight: 500;
-            font-size: 0.84rem;
-            color: var(--ink-muted);
-            margin-left: 3px;
+            color: var(--ink-primary);
+            margin: 0;
         }
 
-        .badge-optional {
-            display: inline-flex;
-            align-items: center;
-            padding: 3px 12px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.015em;
-            background: var(--pink-100);
-            color: var(--pink-700);
-            border: 1.5px solid var(--pink-300);
-            white-space: nowrap;
+        .tag-optional {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-muted);
+            background-color: var(--bg-raised);
+            padding: 2px 8px;
+            border-radius: var(--radius-inner);
         }
 
-        .hint {
-            font-size: 0.82rem;
-            color: var(--ink-muted);
+        .field-hint {
             margin-top: 6px;
+            font-size: 12px;
             line-height: 1.45;
+            color: var(--ink-muted);
             font-variant-numeric: tabular-nums;
         }
 
-        .hint-optional {
-            color: var(--pink-600);
+        .field-error {
+            margin: 6px 0 0;
+            font-size: 12px;
             font-weight: 500;
+            line-height: 1.45;
+            color: var(--error-ink);
         }
 
-        input, select {
+        /* Text Inputs with Unit Suffix */
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            height: 40px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--radius-control);
+            overflow: hidden;
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+        }
+
+        .input-wrap:hover {
+            border-color: rgba(28, 25, 23, 0.32);
+        }
+
+        .input-wrap:focus-within {
+            border-color: var(--chrome-fill);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        .input-wrap.is-invalid {
+            border-color: var(--error-ink);
+        }
+
+        .input-wrap.is-invalid:focus-within {
+            box-shadow: 0 0 0 3px var(--error-ring);
+        }
+
+        .input-wrap input {
             width: 100%;
-            padding: 12px 15px;
-            border: 1.5px solid var(--border-input);
-            border-radius: var(--radius-md);
-            font-family: inherit;
-            font-size: 0.96rem;
-            font-weight: 500;
-            background-color: var(--surface);
-            color: var(--ink-primary);
-            caret-color: var(--blue-600);
-            box-shadow: var(--shadow-input);
-            transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-        }
-
-        select {
-            cursor: pointer;
-        }
-
-        input:hover, select:hover {
-            border-color: var(--border-input-hover);
-            background-color: var(--surface-solid);
-        }
-
-        input:focus, select:focus {
+            height: 100%;
+            border: 0;
             outline: none;
-            background-color: var(--surface-solid);
-            border-color: var(--blue-500);
-            box-shadow: 0 0 0 3.5px var(--focus-ring);
+            padding: 0 12px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
+            background: transparent;
+            min-width: 0;
         }
 
-        .optional-field input {
-            background-color: var(--pink-50);
-            border-color: var(--pink-200);
+        .input-wrap input::placeholder {
+            color: var(--ink-muted);
         }
 
-        .optional-field input:hover {
-            background-color: var(--surface-solid);
-            border-color: var(--pink-300);
+        .input-unit {
+            padding: 0 12px;
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--ink-muted);
+            background-color: var(--bg-page);
+            border-left: 1px solid var(--hairline);
+            flex-shrink: 0;
         }
 
-        .optional-field input:focus {
-            background-color: var(--surface-solid);
-            border-color: var(--pink-600);
-            box-shadow: 0 0 0 3.5px var(--focus-ring-pink);
+        /* Select Controls */
+        .select-control {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--radius-control);
+            background-color: var(--bg-card);
+            color: var(--ink-primary);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
         }
 
-        /* Action Buttons */
+        .select-control:hover {
+            border-color: rgba(28, 25, 23, 0.32);
+        }
+
+        .select-control:focus {
+            outline: none;
+            border-color: var(--chrome-fill);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        .select-control.is-invalid {
+            border-color: var(--error-ink);
+        }
+
+        /* Segmented Radio Controls (10px outer, 4px padding -> 6px inner radius) */
+        .segmented {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 4px;
+            padding: 4px;
+            background-color: var(--bg-raised);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-track);
+        }
+
+        .segmented.is-invalid {
+            border-color: var(--error-ink);
+        }
+
+        .seg-option {
+            position: relative;
+        }
+
+        .seg-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+            pointer-events: none;
+        }
+
+        .seg-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 6px 8px;
+            border-radius: var(--radius-inner);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-secondary);
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+        }
+
+        .seg-option label:hover {
+            color: var(--ink-primary);
+        }
+
+        .seg-option input[type="radio"]:checked+label {
+            background-color: var(--bg-card);
+            color: var(--ink-primary);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .seg-option input[type="radio"]:focus-visible+label {
+            box-shadow: 0 0 0 2px var(--chrome-fill);
+        }
+
+        /* Collapsible BMI Helper */
+        .bmi-calc {
+            margin-top: 12px;
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            background-color: var(--bg-page);
+        }
+
+        .bmi-calc summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink-secondary);
+            cursor: pointer;
+            user-select: none;
+            transition: color var(--t-fast) var(--ease);
+        }
+
+        .bmi-calc summary:hover {
+            color: var(--ink-primary);
+        }
+
+        .bmi-calc summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .bmi-calc-body {
+            padding: 12px;
+            border-top: 1px solid var(--hairline);
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .bmi-calc-sublabel {
+            display: block;
+            font-size: 12px;
+            color: var(--ink-secondary);
+            margin-bottom: 4px;
+        }
+
+        .bmi-calc-btn {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--radius-control);
+            border: 1px solid var(--hairline-strong);
+            background-color: var(--bg-card);
+            color: var(--ink-primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+        }
+
+        .bmi-calc-btn:hover {
+            background-color: var(--bg-raised);
+        }
+
+        .bmi-calc-btn:active {
+            transform: scale(0.985);
+        }
+
+        .bmi-calc-status {
+            grid-column: 1 / -1;
+            font-size: 12px;
+            color: var(--ink-secondary);
+            min-height: 16px;
+        }
+
+        /* Model Selector + Tooltip */
+        .model-head-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .help-btn {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: var(--radius-inner);
+            border: 1px solid var(--hairline-strong);
+            background-color: var(--bg-page);
+            color: var(--ink-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+        }
+
+        .help-btn:hover,
+        .help-btn:focus-visible {
+            color: var(--ink-primary);
+            border-color: var(--ink-primary);
+            background-color: var(--bg-raised);
+            outline: none;
+        }
+
+        .help-popover {
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 8px);
+            width: min(360px, 82vw);
+            padding: 16px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--radius-control);
+            box-shadow: var(--shadow-pop);
+            z-index: 30;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px);
+            transition: opacity var(--t-pop) var(--ease), transform var(--t-pop) var(--ease), visibility var(--t-pop);
+        }
+
+        .help-wrap:hover .help-popover,
+        .help-wrap:focus-within .help-popover,
+        .help-wrap.is-open .help-popover {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .help-popover-title {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .help-model-item {
+            padding-top: 8px;
+            border-top: 1px solid var(--hairline);
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--ink-secondary);
+        }
+
+        .help-model-item+.help-model-item {
+            margin-top: 8px;
+        }
+
+        .help-model-name {
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .model-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .model-option {
+            position: relative;
+        }
+
+        .model-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+            pointer-events: none;
+        }
+
+        .model-option label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            height: 100%;
+            padding: 16px;
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--radius-control);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+        }
+
+        .model-option label:hover {
+            background-color: var(--bg-page);
+        }
+
+        .model-radio-dot {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            border-radius: 50%;
+            border: 1.5px solid var(--radio-border);
+            background-color: var(--bg-card);
+            flex-shrink: 0;
+            position: relative;
+            transition: border-color var(--t-fast) var(--ease);
+        }
+
+        .model-radio-dot::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background-color: var(--chrome-fill);
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+        }
+
+        .model-option input[type="radio"]:checked+label {
+            border-color: var(--chrome-fill);
+            background-color: var(--bg-selected);
+            box-shadow: inset 0 0 0 1px var(--chrome-fill);
+        }
+
+        .model-option input[type="radio"]:checked+label .model-radio-dot {
+            border-color: var(--chrome-fill);
+        }
+
+        .model-option input[type="radio"]:checked+label .model-radio-dot::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .model-option input[type="radio"]:focus-visible+label {
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        .model-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .model-public-title {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ink-primary);
+        }
+
+        .model-meta-tag {
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--ink-muted);
+        }
+
+        .model-public-desc {
+            margin-top: 2px;
+            font-size: 13px;
+            line-height: 1.45;
+            color: var(--ink-secondary);
+        }
+
+        /* Action Row */
         .actions {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-top: 28px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--hairline);
             flex-wrap: wrap;
         }
 
@@ -445,85 +735,329 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 12px 28px;
-            border-radius: var(--radius-md);
+            height: 44px;
+            padding: 0 20px;
+            border-radius: var(--radius-control);
             font-family: inherit;
-            font-size: 0.96rem;
-            font-weight: 600;
-            line-height: 1.25;
-            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
             text-decoration: none;
-            transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+            cursor: pointer;
+            transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
         }
 
         .btn-primary {
-            background: var(--blue-600);
+            background-color: var(--chrome-fill);
             color: #ffffff;
-            border: 1.5px solid var(--blue-600);
-            box-shadow: var(--shadow-btn);
+            border: 1px solid var(--chrome-fill);
         }
 
         .btn-primary:hover {
-            background: var(--blue-700);
-            border-color: var(--blue-700);
+            background-color: var(--chrome-hover);
+            border-color: var(--chrome-hover);
         }
 
         .btn-primary:active {
-            transform: translateY(1px);
+            background-color: var(--chrome-active);
+            transform: scale(0.985);
         }
 
         .btn-primary:focus-visible {
             outline: none;
-            box-shadow: 0 0 0 3.5px var(--focus-ring);
+            box-shadow: 0 0 0 3px var(--focus-ring);
         }
 
         .btn-secondary {
-            background: var(--pink-100);
-            color: var(--pink-700);
-            border: 1.5px solid var(--pink-300);
+            background-color: var(--bg-raised);
+            color: var(--ink-primary);
+            border: 1px solid var(--hairline);
         }
 
         .btn-secondary:hover {
-            background: var(--pink-200);
-            border-color: var(--pink-300);
+            background-color: var(--bg-raised-hover);
         }
 
         .btn-secondary:active {
-            transform: translateY(1px);
+            transform: scale(0.985);
         }
 
         .btn-secondary:focus-visible {
             outline: none;
-            box-shadow: 0 0 0 3.5px var(--focus-ring-pink);
+            box-shadow: 0 0 0 3px var(--focus-ring);
         }
 
-        footer {
-            margin-top: 44px;
-            padding-top: 18px;
+        /* Sticky Right Panel */
+        .aside-panel {
+            position: sticky;
+            top: 24px;
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-dot-high {
+            background-color: var(--high-ink);
+        }
+
+        .status-dot-low {
+            background-color: var(--low-ink);
+        }
+
+        .status-label {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-label-high {
+            color: var(--high-ink);
+        }
+
+        .status-label-low {
+            color: var(--low-ink);
+        }
+
+        .result-decision {
+            margin: 0 0 16px;
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.22;
+            color: var(--ink-primary);
+        }
+
+        .prob-block {
+            padding: 16px;
+            border-radius: var(--radius-control);
+            border: 1px solid;
+            margin-bottom: 20px;
+        }
+
+        .prob-block-high {
+            background-color: var(--high-bg);
+            border-color: var(--high-border);
+        }
+
+        .prob-block-low {
+            background-color: var(--low-bg);
+            border-color: var(--low-border);
+        }
+
+        .prob-caption {
+            font-size: 13px;
+            color: var(--ink-secondary);
+            margin-bottom: 4px;
+        }
+
+        .prob-figure {
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink-primary);
+        }
+
+        .prob-exact {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        /* Risk Scale Instrument */
+        .scale-wrap {
+            margin-bottom: 20px;
+        }
+
+        .scale-track {
             position: relative;
-            text-align: center;
-            color: var(--ink-muted);
-            font-size: 0.84rem;
+            height: 8px;
+            border-radius: 4px;
+            background-color: var(--bg-raised);
+            overflow: visible;
         }
 
-        footer::before {
-            content: "";
-            display: block;
+        .scale-high-zone {
             position: absolute;
             top: 0;
-            left: 0;
             right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, rgba(116, 170, 232, 0.45) 0%, rgba(236, 156, 194, 0.45) 100%);
+            bottom: 0;
+            background-color: var(--high-track);
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
         }
 
-        @media (max-width: 520px) {
-            .container {
-                padding: 24px 16px 48px;
+        .scale-tau {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 2px;
+            background-color: var(--ink-primary);
+            transform: translateX(-1px);
+        }
+
+        .scale-marker {
+            position: absolute;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-card);
+            box-shadow: var(--shadow-xs);
+            transform: translate(-50%, -50%);
+        }
+
+        .scale-marker-high {
+            background-color: var(--high-ink);
+        }
+
+        .scale-marker-low {
+            background-color: var(--low-ink);
+        }
+
+        .scale-ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--ink-muted);
+        }
+
+        .scale-legend {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        .scale-explain {
+            margin: 12px 0 0;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+        }
+
+        /* Specification Table */
+        .spec-list {
+            margin: 0;
+            padding: 0;
+            border-top: 1px solid var(--hairline);
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--hairline);
+            font-size: 13px;
+        }
+
+        .spec-key {
+            color: var(--ink-muted);
+            flex-shrink: 0;
+        }
+
+        .spec-val {
+            color: var(--ink-primary);
+            font-weight: 500;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .notice-box {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: var(--radius-control);
+            background-color: var(--bg-page);
+            border: 1px solid var(--hairline);
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--ink-secondary);
+        }
+
+        /* Guide Panel (Before Submit) */
+        .guide-title {
+            margin: 0 0 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .guide-steps {
+            margin: 0 0 20px;
+            padding-left: 18px;
+            color: var(--ink-secondary);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .guide-steps li+li {
+            margin-top: 8px;
+        }
+
+        .ref-heading {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        /* Footer */
+        .site-footer {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px 24px 32px;
+            border-top: 1px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--ink-muted);
+        }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
             }
 
-            .header h1 {
-                font-size: 1.55rem;
+            .aside-panel {
+                position: static;
+            }
+
+            .aside-panel.is-priority {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+
+            .topbar-inner,
+            .workspace,
+            .site-footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+
+            .fields-grid,
+            .model-cards,
+            .bmi-calc-body {
+                grid-template-columns: 1fr;
             }
 
             .actions {
@@ -535,197 +1069,611 @@
             .btn-secondary {
                 width: 100%;
             }
-
-            .result-grid {
-                grid-template-columns: 1fr;
-            }
         }
 
         @media (prefers-reduced-motion: reduce) {
             html {
                 scroll-behavior: auto;
             }
-            input, select, .btn-primary, .btn-secondary {
-                transition: none;
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
             }
         }
     </style>
 </head>
-<body>
-<div class="top-accent" aria-hidden="true"></div>
 
-<div class="container">
-    <header class="header">
-        <h1>Sistem Prediksi Risiko Stroke</h1>
-        <p class="subtitle">Implementasi Deployment Model Machine Learning (Google Colab + Flask Lokal)</p>
-        <p class="note-text">
-            <strong>Catatan:</strong> Aplikasi ini dikembangkan untuk keperluan pembelajaran dan latihan akademik, bukan untuk digunakan sebagai alat diagnosis medis. Hasil yang ditampilkan tidak dapat dijadikan dasar pengambilan keputusan klinis dan tetap perlu dikonsultasikan dengan tenaga kesehatan profesional.
-        </p>
+<body>
+    {% set gender_labels = {'Female': 'Perempuan (Female)', 'Male': 'Laki-laki (Male)'} %}
+    {% set married_labels = {'Yes': 'Pernah menikah (Yes)', 'No': 'Belum menikah (No)'} %}
+    {% set residence_labels = {'Urban': 'Perkotaan (Urban)', 'Rural': 'Pedesaan (Rural)'} %}
+    {% set work_labels = {
+    'Private': 'Karyawan swasta (Private)',
+    'Self-employed': 'Wiraswasta (Self-employed)',
+    'Govt_job': 'Pegawai negeri (Govt_job)',
+    'children': 'Anak-anak (children)',
+    'Never_worked': 'Belum pernah bekerja (Never_worked)'
+    } %}
+    {% set smoking_labels = {
+    'never smoked': 'Tidak pernah merokok (never smoked)',
+    'formerly smoked': 'Mantan perokok (formerly smoked)',
+    'smokes': 'Merokok aktif (smokes)',
+    'Unknown': 'Tidak diketahui (Unknown)'
+    } %}
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                </span>
+                <span class="brand-title">Skrining Awal Risiko Stroke</span>
+            </div>
+            <span class="topbar-meta">Latihan akademik · Bukan alat diagnosis medis</span>
+        </div>
     </header>
 
-    {% if not artifacts_ready %}
-        <div class="alert-error" role="alert">
-            <strong>Artefak Model Belum Siap</strong>
-            <p style="margin: 6px 0 0;">{{ setup_error }}</p>
-        </div>
-    {% endif %}
+    <div class="workspace">
+        <main class="card">
+            <div class="page-head">
+                <h1>Formulir kondisi kesehatan pasien</h1>
+                <p>Lengkapi sepuluh data dasar di bawah ini untuk melihat estimasi peluang risiko awal stroke
+                    berdasarkan model pembelajaran mesin.</p>
+            </div>
 
-    {% if errors %}
-        <div class="alert-error" role="alert">
-            <strong>Masukan Ditolak oleh Validasi Server</strong>
-            <ul>
-                {% for err in errors %}
-                    <li>{{ err }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-    {% endif %}
-
-    {% if result %}
-        <section class="result-card {{ 'result-high' if result.prediction == 1 else 'result-low' }}" aria-live="polite">
-            <h2>Keputusan: {{ result.decision }}</h2>
-            <p class="result-summary">
-                Berdasarkan perbandingan peluang prediksi terhadap ambang batas (threshold) <strong>&tau; = {{ "%.4f"|format(result.threshold) }}</strong>
-                ({{ "%.2f"|format(result.threshold_pct) }}%).
-            </p>
-            <div class="result-grid">
-                <div class="metric-box metric-box-full">
-                    <div class="metric-label">Model Digunakan</div>
-                    <div class="metric-value">{{ result.model_name }}</div>
-                    <div class="metric-sub">{{ result.model_family }}</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-label">Peluang Stroke</div>
-                    <div class="metric-value">{{ "%.2f"|format(result.probability_pct) }}%</div>
-                    <div class="metric-sub">prob = {{ "%.6f"|format(result.probability) }}</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-label">Threshold (&tau;)</div>
-                    <div class="metric-value">{{ "%.4f"|format(result.threshold) }}</div>
-                    <div class="metric-sub">{{ "%.2f"|format(result.threshold_pct) }}%</div>
+            {% if not artifacts_ready %}
+            <div class="alert-box" role="alert">
+                <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <div>
+                    <p class="alert-title">Artefak model belum siap</p>
+                    <div style="font-size: 13px;">{{ setup_error }}</div>
                 </div>
             </div>
-            {% if result.bmi_imputed %}
-                <span class="badge-imputed">Catatan: BMI dikosongkan dan diimputasi otomatis oleh Pipeline (sesuai data latih)</span>
             {% endif %}
-        </section>
-    {% endif %}
 
-    <main class="form-section">
-        <h2 class="section-title">Pendataan Kondisi</h2>
-
-        <!-- novalidate digunakan agar pengujian input tidak valid menguji validasi server-side Flask -->
-        <form method="POST" action="/" novalidate>
-            <div class="form-stack">
-                <div class="field model-group">
-                    <label for="model_key">Pilih Model Prediksi</label>
-                    <select id="model_key" name="model_key">
-                        {% if metadata.models %}
-                            {% for m_key, m_info in metadata.models.items() %}
-                                <option value="{{ m_key }}" {{ 'selected' if form_values.model_key == m_key else '' }}>
-                                    {{ 'Model A' if m_key == 'model_a' else 'Model B' }}: {{ m_info.name }}{{ ' [Direkomendasikan]' if m_info.is_recommended else '' }}
-                                </option>
-                            {% endfor %}
-                        {% else %}
-                            <option value="model_a" {{ 'selected' if form_values.model_key == 'model_a' else '' }}>Model A: LogisticRegression</option>
-                            <option value="model_b" {{ 'selected' if form_values.model_key == 'model_b' else '' }}>Model B: HistGradientBoostingClassifier</option>
-                        {% endif %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="gender"><span class="field-num">1.</span> Jenis Kelamin <span class="field-key">(gender)</span></label>
-                    <select id="gender" name="gender">
-                        {% for opt in metadata.allowed_categories.gender %}
-                            <option value="{{ opt }}" {{ 'selected' if form_values.gender == opt else '' }}>{{ opt }}</option>
+            {% if errors %}
+            <div class="alert-box" role="alert">
+                <svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <div>
+                    <p class="alert-title">Periksa kembali data yang dimasukkan</p>
+                    <ul class="alert-list">
+                        {% for err in errors %}
+                        <li>{{ err }}</li>
                         {% endfor %}
-                    </select>
+                    </ul>
                 </div>
+            </div>
+            {% endif %}
 
-                <div class="field">
-                    <label for="age"><span class="field-num">2.</span> Usia dalam Tahun <span class="field-key">(age)</span></label>
-                    <input type="text" id="age" name="age" inputmode="decimal" value="{{ form_values.age }}" />
-                    <span class="hint">Rentang valid: 0 – 120 tahun</span>
-                </div>
-
-                <div class="field">
-                    <label for="hypertension"><span class="field-num">3.</span> Hipertensi <span class="field-key">(hypertension)</span></label>
-                    <select id="hypertension" name="hypertension">
-                        <option value="0" {{ 'selected' if form_values.hypertension == '0' else '' }}>0 (Tidak Hipertensi)</option>
-                        <option value="1" {{ 'selected' if form_values.hypertension == '1' else '' }}>1 (Hipertensi)</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="heart_disease"><span class="field-num">4.</span> Penyakit Jantung <span class="field-key">(heart_disease)</span></label>
-                    <select id="heart_disease" name="heart_disease">
-                        <option value="0" {{ 'selected' if form_values.heart_disease == '0' else '' }}>0 (Tidak Ada)</option>
-                        <option value="1" {{ 'selected' if form_values.heart_disease == '1' else '' }}>1 (Ada Penyakit Jantung)</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="ever_married"><span class="field-num">5.</span> Pernah Menikah <span class="field-key">(ever_married)</span></label>
-                    <select id="ever_married" name="ever_married">
-                        {% for opt in metadata.allowed_categories.ever_married %}
-                            <option value="{{ opt }}" {{ 'selected' if form_values.ever_married == opt else '' }}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="work_type"><span class="field-num">6.</span> Tipe Pekerjaan <span class="field-key">(work_type)</span></label>
-                    <select id="work_type" name="work_type">
-                        {% for opt in metadata.allowed_categories.work_type %}
-                            <option value="{{ opt }}" {{ 'selected' if form_values.work_type == opt else '' }}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="Residence_type"><span class="field-num">7.</span> Tipe Tempat Tinggal <span class="field-key">(Residence_type)</span></label>
-                    <select id="Residence_type" name="Residence_type">
-                        {% for opt in metadata.allowed_categories.Residence_type %}
-                            <option value="{{ opt }}" {{ 'selected' if form_values.Residence_type == opt else '' }}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="avg_glucose_level"><span class="field-num">8.</span> Rata-rata Kadar Glukosa <span class="field-key">(avg_glucose_level)</span></label>
-                    <input type="text" id="avg_glucose_level" name="avg_glucose_level" inputmode="decimal" value="{{ form_values.avg_glucose_level }}" />
-                    <span class="hint">Satuan mg/dL, rentang valid: 30 – 500</span>
-                </div>
-
-                <div class="field">
-                    <label for="smoking_status"><span class="field-num">9.</span> Status Merokok <span class="field-key">(smoking_status)</span></label>
-                    <select id="smoking_status" name="smoking_status">
-                        {% for opt in metadata.allowed_categories.smoking_status %}
-                            <option value="{{ opt }}" {{ 'selected' if form_values.smoking_status == opt else '' }}>{{ opt }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="field optional-field">
-                    <div class="label-row">
-                        <label for="bmi"><span class="field-num">10.</span> Indeks Massa Tubuh <span class="field-key">(bmi)</span></label>
-                        <span class="badge-optional">Opsional</span>
+            <!-- novalidate menjaga pengujian input invalid tetap diproses dan divalidasi oleh server Flask -->
+            <form method="POST" action="/" novalidate>
+                <!-- Bagian 1: Data Diri & Gaya Hidup -->
+                <section class="form-section" aria-labelledby="sec-profile">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title" id="sec-profile">Data diri dan gaya hidup</h2>
+                            <p class="section-desc">Informasi demografis serta kebiasaan harian pasien</p>
+                        </div>
                     </div>
-                    <input type="text" id="bmi" name="bmi" inputmode="decimal" value="{{ form_values.bmi }}" />
-                    <span class="hint hint-optional">Rentang valid 5 – 120. Jika tidak diisi, nilai BMI akan diimputasi otomatis oleh model.</span>
+
+                    <div class="fields-grid">
+                        <div class="field">
+                            <span class="field-label" id="lbl-gender">Jenis kelamin</span>
+                            <div class="segmented {{ 'is-invalid' if field_errors.get('gender') else '' }}"
+                                role="radiogroup" aria-labelledby="lbl-gender">
+                                {% for opt in metadata.allowed_categories.gender %}
+                                <div class="seg-option">
+                                    <input type="radio" id="gender-{{ loop.index }}" name="gender" value="{{ opt }}"
+                                        {{ 'checked' if form_values.gender==opt else '' }} />
+                                    <label for="gender-{{ loop.index }}">{{ gender_labels.get(opt, opt) }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if field_errors.get('gender') %}
+                            <p class="field-error" id="err-gender">{{ field_errors['gender'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label class="field-label" for="age">Usia</label>
+                            </div>
+                            <div class="input-wrap {{ 'is-invalid' if field_errors.get('age') else '' }}">
+                                <input type="text" id="age" name="age" inputmode="decimal" value="{{ form_values.age }}"
+                                    placeholder="Contoh: 54"
+                                    aria-invalid="{{ 'true' if field_errors.get('age') else 'false' }}" {% if
+                                    field_errors.get('age') %}aria-describedby="err-age" {% endif %} />
+                                <span class="input-unit">tahun</span>
+                            </div>
+                            {% if field_errors.get('age') %}
+                            <p class="field-error" id="err-age">{{ field_errors['age'] }}</p>
+                            {% else %}
+                            <span class="field-hint">Rentang valid 0–120 tahun</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label" id="lbl-married">Status pernikahan</span>
+                            <div class="segmented {{ 'is-invalid' if field_errors.get('ever_married') else '' }}"
+                                role="radiogroup" aria-labelledby="lbl-married">
+                                {% for opt in metadata.allowed_categories.ever_married %}
+                                <div class="seg-option">
+                                    <input type="radio" id="married-{{ loop.index }}" name="ever_married"
+                                        value="{{ opt }}" {{ 'checked' if form_values.ever_married==opt else '' }} />
+                                    <label for="married-{{ loop.index }}">{{ married_labels.get(opt, opt) }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if field_errors.get('ever_married') %}
+                            <p class="field-error" id="err-ever_married">{{ field_errors['ever_married'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label" id="lbl-residence">Lingkungan tempat tinggal</span>
+                            <div class="segmented {{ 'is-invalid' if field_errors.get('Residence_type') else '' }}"
+                                role="radiogroup" aria-labelledby="lbl-residence">
+                                {% for opt in metadata.allowed_categories.Residence_type %}
+                                <div class="seg-option">
+                                    <input type="radio" id="res-{{ loop.index }}" name="Residence_type"
+                                        value="{{ opt }}" {{ 'checked' if form_values.Residence_type==opt else '' }} />
+                                    <label for="res-{{ loop.index }}">{{ residence_labels.get(opt, opt) }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if field_errors.get('Residence_type') %}
+                            <p class="field-error" id="err-Residence_type">{{ field_errors['Residence_type'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label class="field-label" for="work_type">Jenis pekerjaan</label>
+                            </div>
+                            <select class="select-control {{ 'is-invalid' if field_errors.get('work_type') else '' }}"
+                                id="work_type" name="work_type"
+                                aria-invalid="{{ 'true' if field_errors.get('work_type') else 'false' }}" {% if
+                                field_errors.get('work_type') %}aria-describedby="err-work_type" {% endif %}>
+                                {% for opt in metadata.allowed_categories.work_type %}
+                                <option value="{{ opt }}" {{ 'selected' if form_values.work_type==opt else '' }}>{{
+                                    work_labels.get(opt, opt) }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if field_errors.get('work_type') %}
+                            <p class="field-error" id="err-work_type">{{ field_errors['work_type'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label class="field-label" for="smoking_status">Status merokok</label>
+                            </div>
+                            <select
+                                class="select-control {{ 'is-invalid' if field_errors.get('smoking_status') else '' }}"
+                                id="smoking_status" name="smoking_status"
+                                aria-invalid="{{ 'true' if field_errors.get('smoking_status') else 'false' }}" {% if
+                                field_errors.get('smoking_status') %}aria-describedby="err-smoking_status" {% endif %}>
+                                {% for opt in metadata.allowed_categories.smoking_status %}
+                                <option value="{{ opt }}" {{ 'selected' if form_values.smoking_status==opt else '' }}>{{
+                                    smoking_labels.get(opt, opt) }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if field_errors.get('smoking_status') %}
+                            <p class="field-error" id="err-smoking_status">{{ field_errors['smoking_status'] }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bagian 2: Riwayat & Pengukuran Klinis -->
+                <section class="form-section" aria-labelledby="sec-clinical">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title" id="sec-clinical">Riwayat dan pengukuran klinis</h2>
+                            <p class="section-desc">Catatan penyakit penyerta serta hasil pemeriksaan darah dan indeks
+                                tubuh</p>
+                        </div>
+                    </div>
+
+                    <div class="fields-grid">
+                        <div class="field">
+                            <span class="field-label" id="lbl-hypertension">Riwayat tekanan darah tinggi
+                                (hipertensi)</span>
+                            <div class="segmented {{ 'is-invalid' if field_errors.get('hypertension') else '' }}"
+                                role="radiogroup" aria-labelledby="lbl-hypertension">
+                                <div class="seg-option">
+                                    <input type="radio" id="hyp-0" name="hypertension" value="0" {{ 'checked' if
+                                        form_values.hypertension=='0' else '' }} />
+                                    <label for="hyp-0">Tidak (0)</label>
+                                </div>
+                                <div class="seg-option">
+                                    <input type="radio" id="hyp-1" name="hypertension" value="1" {{ 'checked' if
+                                        form_values.hypertension=='1' else '' }} />
+                                    <label for="hyp-1">Ya (1)</label>
+                                </div>
+                            </div>
+                            {% if field_errors.get('hypertension') %}
+                            <p class="field-error" id="err-hypertension">{{ field_errors['hypertension'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label" id="lbl-heart">Riwayat penyakit jantung</span>
+                            <div class="segmented {{ 'is-invalid' if field_errors.get('heart_disease') else '' }}"
+                                role="radiogroup" aria-labelledby="lbl-heart">
+                                <div class="seg-option">
+                                    <input type="radio" id="hd-0" name="heart_disease" value="0" {{ 'checked' if
+                                        form_values.heart_disease=='0' else '' }} />
+                                    <label for="hd-0">Tidak (0)</label>
+                                </div>
+                                <div class="seg-option">
+                                    <input type="radio" id="hd-1" name="heart_disease" value="1" {{ 'checked' if
+                                        form_values.heart_disease=='1' else '' }} />
+                                    <label for="hd-1">Ya (1)</label>
+                                </div>
+                            </div>
+                            {% if field_errors.get('heart_disease') %}
+                            <p class="field-error" id="err-heart_disease">{{ field_errors['heart_disease'] }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label class="field-label" for="avg_glucose_level">Rata-rata kadar gula darah</label>
+                            </div>
+                            <div class="input-wrap {{ 'is-invalid' if field_errors.get('avg_glucose_level') else '' }}">
+                                <input type="text" id="avg_glucose_level" name="avg_glucose_level" inputmode="decimal"
+                                    value="{{ form_values.avg_glucose_level }}" placeholder="Contoh: 95.4"
+                                    aria-invalid="{{ 'true' if field_errors.get('avg_glucose_level') else 'false' }}" {%
+                                    if field_errors.get('avg_glucose_level') %}aria-describedby="err-avg_glucose_level"
+                                    {% endif %} />
+                                <span class="input-unit">mg/dL</span>
+                            </div>
+                            {% if field_errors.get('avg_glucose_level') %}
+                            <p class="field-error" id="err-avg_glucose_level">{{ field_errors['avg_glucose_level'] }}
+                            </p>
+                            {% else %}
+                            <span class="field-hint">Normal puasa 70–99 mg/dL · rentang input 30–500</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <div class="field-label-row">
+                                <label class="field-label" for="bmi">Indeks massa tubuh (BMI)</label>
+                                <span class="tag-optional">Opsional</span>
+                            </div>
+                            <div class="input-wrap {{ 'is-invalid' if field_errors.get('bmi') else '' }}">
+                                <input type="text" id="bmi" name="bmi" inputmode="decimal" value="{{ form_values.bmi }}"
+                                    placeholder="Kosongkan jika tidak tahu"
+                                    aria-invalid="{{ 'true' if field_errors.get('bmi') else 'false' }}" {% if
+                                    field_errors.get('bmi') %}aria-describedby="err-bmi" {% endif %} />
+                                <span class="input-unit">kg/m²</span>
+                            </div>
+                            {% if field_errors.get('bmi') %}
+                            <p class="field-error" id="err-bmi">{{ field_errors['bmi'] }}</p>
+                            {% else %}
+                            <span class="field-hint">Rentang 5–120 · jika kosong akan diestimasi otomatis</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="field field-full">
+                            <details class="bmi-calc">
+                                <summary>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <rect x="4" y="2" width="16" height="20" rx="2" />
+                                        <line x1="8" y1="6" x2="16" y2="6" />
+                                        <line x1="8" y1="10" x2="8" y2="10.01" />
+                                        <line x1="12" y1="10" x2="12" y2="10.01" />
+                                        <line x1="16" y1="10" x2="16" y2="10.01" />
+                                        <line x1="8" y1="14" x2="8" y2="14.01" />
+                                        <line x1="12" y1="14" x2="12" y2="14.01" />
+                                        <line x1="16" y1="14" x2="16" y2="14.01" />
+                                    </svg>
+                                    Tidak hafal angka BMI? Hitung dari tinggi dan berat badan
+                                </summary>
+                                <div class="bmi-calc-body">
+                                    <div>
+                                        <label class="bmi-calc-sublabel" for="calc-height">Tinggi badan</label>
+                                        <div class="input-wrap">
+                                            <input type="text" id="calc-height" inputmode="decimal" placeholder="165" />
+                                            <span class="input-unit">cm</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="bmi-calc-sublabel" for="calc-weight">Berat badan</label>
+                                        <div class="input-wrap">
+                                            <input type="text" id="calc-weight" inputmode="decimal" placeholder="64" />
+                                            <span class="input-unit">kg</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="bmi-calc-btn" id="bmi-calc-btn">Hitung dan isi
+                                        BMI</button>
+                                    <div class="bmi-calc-status" id="bmi-calc-status" aria-live="polite"></div>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bagian 3: Metode Analisis (Model A / Model B) -->
+                <section class="form-section" aria-labelledby="sec-method">
+                    <div class="section-head">
+                        <div class="model-head-left">
+                            <h2 class="section-title" id="sec-method">Metode analisis</h2>
+                            <div class="help-wrap" id="model-help-wrap">
+                                <button type="button" class="help-btn" id="model-help-btn"
+                                    aria-label="Penjelasan teknis model" aria-expanded="false"
+                                    aria-controls="model-help-popover">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                                    </svg>
+                                </button>
+                                <div class="help-popover" id="model-help-popover" role="region"
+                                    aria-label="Detail teknis algoritma">
+                                    <p class="help-popover-title">Detail teknis model (untuk referensi akademis)</p>
+                                    {% if metadata.models %}
+                                    {% for m_key, m_info in metadata.models.items() %}
+                                    <div class="help-model-item">
+                                        <div class="help-model-name">
+                                            {{ 'Model A' if m_key == 'model_a' else 'Model B' }}: {{ m_info.name }}
+                                        </div>
+                                        <div>Keluarga: {{ m_info.family }}</div>
+                                        <div class="mono">
+                                            τ = {{ "%.2f"|format(m_info.threshold) }} · CV PR-AUC {{
+                                            "%.4f"|format(m_info.cv_pr_auc) }} · Uji PR-AUC {{
+                                            "%.4f"|format(m_info.test_metrics['PR-AUC']) }}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="help-model-item">
+                                        Model A menggunakan LogisticRegression dan Model B menggunakan
+                                        HistGradientBoostingClassifier.
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="model-cards" role="radiogroup" aria-labelledby="sec-method">
+                        {% set meta_a = metadata.models.get('model_a', {}) if metadata.models else {} %}
+                        {% set meta_b = metadata.models.get('model_b', {}) if metadata.models else {} %}
+
+                        <div class="model-option">
+                            <input type="radio" id="opt-model-a" name="model_key" value="model_a" {{ 'checked' if
+                                form_values.model_key=='model_a' else '' }} />
+                            <label for="opt-model-a">
+                                <span class="model-radio-dot" aria-hidden="true"></span>
+                                <span class="model-card-body">
+                                    <span class="model-public-title">Analisis standar</span>
+                                    <span class="model-meta-tag">
+                                        Model A{% if meta_a.get('is_recommended', True) %} · Direkomendasikan{% endif %}
+                                    </span>
+                                    <span class="model-public-desc">Menilai kontribusi setiap faktor risiko secara
+                                        langsung dan stabil</span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="model-option">
+                            <input type="radio" id="opt-model-b" name="model_key" value="model_b" {{ 'checked' if
+                                form_values.model_key=='model_b' else '' }} />
+                            <label for="opt-model-b">
+                                <span class="model-radio-dot" aria-hidden="true"></span>
+                                <span class="model-card-body">
+                                    <span class="model-public-title">Analisis pola lanjutan</span>
+                                    <span class="model-meta-tag">
+                                        Model B{% if meta_b.get('is_recommended', False) %} · Direkomendasikan{% endif
+                                        %}
+                                    </span>
+                                    <span class="model-public-desc">Menangkap kombinasi dan interaksi kompleks antar
+                                        faktor risiko</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                    {% if field_errors.get('model_key') %}
+                    <p class="field-error" id="err-model_key">{{ field_errors['model_key'] }}</p>
+                    {% endif %}
+                </section>
+
+                <div class="actions">
+                    <button type="submit" class="btn-primary">Periksa estimasi risiko</button>
+                    <a href="/" class="btn-secondary">Atur ulang</a>
                 </div>
+            </form>
+        </main>
+
+        <aside class="card aside-panel {{ 'is-priority' if result or errors else '' }}">
+            {% if result %}
+            {% set is_high = result.prediction == 1 %}
+            <div class="status-row">
+                <span class="status-dot {{ 'status-dot-high' if is_high else 'status-dot-low' }}"
+                    aria-hidden="true"></span>
+                <span class="status-label {{ 'status-label-high' if is_high else 'status-label-low' }}">Hasil estimasi
+                    model</span>
             </div>
 
-            <div class="actions">
-                <button type="submit" class="btn-primary">Hasil Prediksi</button>
-                <a href="/" class="btn-secondary">Reset</a>
-            </div>
-        </form>
-    </main>
+            <h2 class="result-decision">{{ result.decision }}</h2>
 
-    <footer>
-        Aplikasi latihan akademik (dengan Random State NRP akhir 021), bukan alat diagnosis medis.
+            <div class="prob-block {{ 'prob-block-high' if is_high else 'prob-block-low' }}" aria-live="polite">
+                <div class="prob-caption">Peluang risiko stroke</div>
+                <div class="prob-figure">{{ "%.2f"|format(result.probability_pct) }}%</div>
+                <div class="prob-exact mono">prob = {{ "%.6f"|format(result.probability) }}</div>
+            </div>
+
+            <!-- Visual Risk Scale Instrument -->
+            <div class="scale-wrap">
+                <div class="scale-track" aria-hidden="true">
+                    <div class="scale-high-zone" style="width: {{ " %.2f"|format(100 - result.threshold_pct) }}%;">
+                    </div>
+                    <div class="scale-tau" style="left: {{ " %.2f"|format(result.threshold_pct) }}%;"></div>
+                    <div class="scale-marker {{ 'scale-marker-high' if is_high else 'scale-marker-low' }}"
+                        style="left: {{ " %.2f"|format(result.probability_pct) }}%;"></div>
+                </div>
+                <div class="scale-ticks num">
+                    <span>0%</span>
+                    <span>100%</span>
+                </div>
+                <div class="scale-legend num">
+                    Ambang τ: {{ "%.2f"|format(result.threshold_pct) }}% · Estimasi Anda: {{
+                    "%.2f"|format(result.probability_pct) }}%
+                </div>
+                <p class="scale-explain">
+                    {% if is_high %}
+                    Nilai peluang berada di atas ambang skrining ({{ "%.2f"|format(result.threshold_pct) }}%) sehingga
+                    sistem menandai kondisi ini perlu perhatian lanjutan.
+                    {% else %}
+                    Nilai peluang berada di bawah ambang skrining ({{ "%.2f"|format(result.threshold_pct) }}%) sehingga
+                    sistem tidak menandai risiko tinggi pada kondisi saat ini.
+                    {% endif %}
+                </p>
+            </div>
+
+            <dl class="spec-list">
+                <div class="spec-row">
+                    <dt class="spec-key">Model aktif</dt>
+                    <dd class="spec-val">{{ result.model_name }}</dd>
+                </div>
+                <div class="spec-row">
+                    <dt class="spec-key">Keluarga model</dt>
+                    <dd class="spec-val">{{ result.model_family }}</dd>
+                </div>
+                <div class="spec-row">
+                    <dt class="spec-key">Threshold keputusan (τ)</dt>
+                    <dd class="spec-val num">{{ "%.4f"|format(result.threshold) }} ({{
+                        "%.2f"|format(result.threshold_pct) }}%)</dd>
+                </div>
+                {% if result.bmi_imputed %}
+                <div class="spec-row">
+                    <dt class="spec-key">Nilai BMI</dt>
+                    <dd class="spec-val">Diimputasi otomatis dari data latih</dd>
+                </div>
+                {% endif %}
+            </dl>
+
+            <div class="notice-box">
+                Hasil ini berasal dari model pembelajaran mesin untuk latihan akademik dan bukan alat diagnosis medis.
+                Konsultasikan kondisi kesehatan Anda dengan dokter atau fasilitas kesehatan terdekat.
+            </div>
+            {% else %}
+            <h2 class="guide-title">Panduan pengisian</h2>
+            <ol class="guide-steps">
+                <li>Isi data demografis dan gaya hidup pasien sesuai kondisi saat ini.</li>
+                <li>Masukkan hasil glukosa darah terbaru; bila angka BMI tidak tersedia, Anda dapat menghitungnya atau
+                    membiarkannya kosong.</li>
+                <li>Pilih metode analisis lalu tekan tombol pemeriksaan untuk melihat peluang dan posisi terhadap ambang
+                    keputusan.</li>
+            </ol>
+
+            <h3 class="ref-heading">Referensi nilai umum</h3>
+            <dl class="spec-list">
+                <div class="spec-row">
+                    <dt class="spec-key">Glukosa darah puasa</dt>
+                    <dd class="spec-val num">70–99 mg/dL</dd>
+                </div>
+                <div class="spec-row">
+                    <dt class="spec-key">BMI normal dewasa</dt>
+                    <dd class="spec-val num">18.5–24.9 kg/m²</dd>
+                </div>
+                <div class="spec-row">
+                    <dt class="spec-key">Rentang usia input</dt>
+                    <dd class="spec-val num">0–120 tahun</dd>
+                </div>
+            </dl>
+
+            <div class="notice-box">
+                Aplikasi ini disusun sebagai latihan akademik dan bukan alat diagnosis medis.
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <span>Aplikasi ini merupakan latihan akademik dan bukan alat diagnosis medis</span>
+        <span class="num">Seed 021</span>
     </footer>
-</div>
+
+    <script>
+        (function () {
+            // 1. Fokus otomatis ke input pertama yang gagal validasi server
+            const firstInvalid = document.querySelector('[aria-invalid="true"]');
+            if (firstInvalid) {
+                firstInvalid.focus({ preventScroll: false });
+            }
+
+            // 2. Kalkulator BMI bantu (opsional)
+            const calcBtn = document.getElementById('bmi-calc-btn');
+            const heightInput = document.getElementById('calc-height');
+            const weightInput = document.getElementById('calc-weight');
+            const bmiInput = document.getElementById('bmi');
+            const calcStatus = document.getElementById('bmi-calc-status');
+
+            if (calcBtn && heightInput && weightInput && bmiInput && calcStatus) {
+                calcBtn.addEventListener('click', function () {
+                    const h = parseFloat(heightInput.value.trim());
+                    const w = parseFloat(weightInput.value.trim());
+                    if (!Number.isFinite(h) || h < 40 || h > 250 || !Number.isFinite(w) || w < 5 || w > 350) {
+                        calcStatus.textContent = 'Masukkan tinggi (40–250 cm) dan berat (5–350 kg) yang valid';
+                        return;
+                    }
+                    const bmiVal = w / Math.pow(h / 100, 2);
+                    const rounded = bmiVal.toFixed(1);
+                    bmiInput.value = rounded;
+                    calcStatus.textContent = 'Nilai BMI terisi otomatis: ' + rounded + ' kg/m²';
+                });
+            }
+
+            // 3. Kontrol klik & keyboard untuk popover '?' penjelasan teknis model
+            const helpWrap = document.getElementById('model-help-wrap');
+            const helpBtn = document.getElementById('model-help-btn');
+
+            if (helpWrap && helpBtn) {
+                helpBtn.addEventListener('click', function (ev) {
+                    ev.stopPropagation();
+                    const isOpen = helpWrap.classList.toggle('is-open');
+                    helpBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+
+                document.addEventListener('click', function (ev) {
+                    if (!helpWrap.contains(ev.target) && helpWrap.classList.contains('is-open')) {
+                        helpWrap.classList.remove('is-open');
+                        helpBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                document.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Escape' && helpWrap.classList.contains('is-open')) {
+                        helpWrap.classList.remove('is-open');
+                        helpBtn.setAttribute('aria-expanded', 'false');
+                        helpBtn.focus();
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
+
 </html>
