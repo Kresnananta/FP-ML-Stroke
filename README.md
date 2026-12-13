@@ -139,3 +139,6 @@ Profil dasar acuan: `Female`, `age=50`, `hypertension=0`, `heart_disease=0`, `ev
 | 8 | `Female` | `29` | `0` | `0` | `No` | `Never_worked` | `Urban` | `104.2` | `36.5` | `smokes` | Model B | Risiko Rendah (usia muda, tanpa komorbid) | `0.52%` (`0.005244`) — Risiko Rendah Stroke | Ya |
 
 ---
+
+## 7. Link Presentasi
+https://youtu.be/ZOJ3fd9Nsuw
