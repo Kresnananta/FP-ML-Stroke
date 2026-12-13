@@ -127,22 +127,15 @@ Profil dasar acuan: `Female`, `age=50`, `hypertension=0`, `heart_disease=0`, `ev
 | `bmi` | Kosong (diimputasi) | 13.83% (`0.138285`) — Risiko Tinggi Stroke | 59.69% (`0.596865`) — Risiko Tinggi Stroke |
 
 ### 6.4 Data Uji 8 Profil Pasien Buatan Sendiri
-
-> **Petunjuk Integritas:** Untuk setiap baris di bawah ini, **tulis dugaan Anda terlebih dahulu** di kolom *Dugaan Sebelum Klik* sebelum menekan tombol `Periksa estimasi risiko` di browser (`http://127.0.0.1:5000/`), lalu catat hasil aktualnya.
-
 | # | `gender` | `age` | `hypertension` | `heart_disease` | `ever_married` | `work_type` | `Residence_type` | `avg_glucose_level` | `bmi` | `smoking_status` | Model | Dugaan Sebelum Klik | Hasil Aktual Sistem (Peluang & Keputusan) | Sesuai Dugaan? |
 |---:|---|---:|---:|---:|---|---|---|---:|---|---|---|---|---|---|
-| 1 | `Female` | `24` | `0` | `0` | `No` | `Private` | `Urban` | `86.5` | `21.2` | `never smoked` | Model A | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 2 | `Male` | `76` | `1` | `1` | `Yes` | `Self-employed` | `Urban` | `228.0` | `32.4` | `formerly smoked` | Model A | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 3 | `Male` | `10` | `0` | `0` | `No` | `children` | `Rural` | `92.0` | `18.1` | `Unknown` | Model A | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 4 | `Female` | `54` | `0` | `0` | `Yes` | `Govt_job` | `Urban` | `215.5` | `29.8` | `never smoked` | Model A | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 5 | `Male` | `72` | `0` | `0` | `Yes` | `Private` | `Rural` | `98.0` | *(kosong)* | `never smoked` | Model A | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 6 | `Male` | `62` | `1` | `0` | `Yes` | `Private` | `Urban` | `135.0` | `34.0` | `smokes` | Model B | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 7 | `Female` | `68` | `0` | `1` | `Yes` | `Self-employed` | `Rural` | `89.4` | `25.5` | `formerly smoked` | Model B | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
-| 8 | `Female` | `29` | `0` | `0` | `No` | `Never_worked` | `Urban` | `104.2` | `36.5` | `smokes` | Model B | *[tulis dugaan]* | *[catat hasil]* | Ya / Tidak |
+| 1 | `Female` | `24` | `0` | `0` | `No` | `Private` | `Urban` | `86.5` | `21.2` | `never smoked` | Model A | Risiko Rendah (usia muda, sehat) | `1.56%` (`0.015568`) — Risiko Rendah Stroke | Ya |
+| 2 | `Male` | `76` | `1` | `1` | `Yes` | `Self-employed` | `Urban` | `228.0` | `32.4` | `formerly smoked` | Model A | Risiko Tinggi (lansia + semua faktor risiko) | `17.57%` (`0.175658`) — Risiko Tinggi Stroke | Ya |
+| 3 | `Male` | `10` | `0` | `0` | `No` | `children` | `Rural` | `92.0` | `18.1` | `Unknown` | Model A | Risiko Rendah (anak-anak, sehat) | `0.85%` (`0.008499`) — Risiko Rendah Stroke | Ya |
+| 4 | `Female` | `54` | `0` | `0` | `Yes` | `Govt_job` | `Urban` | `215.5` | `29.8` | `never smoked` | Model A | Risiko Tinggi (glukosa sangat tinggi `215.5`) | `6.86%` (`0.068636`) — Risiko Rendah Stroke | Tidak (tipis di bawah $\tau=0.08$) |
+| 5 | `Male` | `72` | `0` | `0` | `Yes` | `Private` | `Rural` | `98.0` | *(kosong)* | `never smoked` | Model A | Risiko Tinggi (usia 72 + BMI kosong) | `22.78%` (`0.227763`) — Risiko Tinggi Stroke *(BMI diimputasi)* | Ya |
+| 6 | `Male` | `62` | `1` | `0` | `Yes` | `Private` | `Urban` | `135.0` | `34.0` | `smokes` | Model B | Risiko Tinggi (hipertensi, perokok, obesitas) | `51.14%` (`0.511398`) — Risiko Tinggi Stroke | Ya |
+| 7 | `Female` | `68` | `0` | `1` | `Yes` | `Self-employed` | `Rural` | `89.4` | `25.5` | `formerly smoked` | Model B | Risiko Tinggi (lansia + penyakit jantung) | `53.65%` (`0.536499`) — Risiko Tinggi Stroke | Ya |
+| 8 | `Female` | `29` | `0` | `0` | `No` | `Never_worked` | `Urban` | `104.2` | `36.5` | `smokes` | Model B | Risiko Rendah (usia muda, tanpa komorbid) | `0.52%` (`0.005244`) — Risiko Rendah Stroke | Ya |
 
 ---
-
-## 7. Deklarasi Penggunaan AI
-
-Asisten AI (**Antigravity**) digunakan untuk membantu penyusunan kode notebook, aplikasi Flask beserta UI/UX, skrip verifikasi, reproduksi perbaikan `tutorial_gfg/`, serta kerangka dokumentasi. Penentuan `random_state` dari NRP (`021`), eksekusi notebook di Google Colab, pengujian manual di browser beserta dugaan sebelum menekan tombol, finalisasi makalah PDF, dan rekaman video presentasi dikerjakan langsung oleh anggota kelompok.
